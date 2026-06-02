@@ -1,0 +1,6 @@
+{
+  "watch": ["src", ".env.development", ".env.production"],
+  "ext": "js,json",
+  "ignore": ["src/**/*.test.js"],
+  "exec": "node src/server.js"
+}
