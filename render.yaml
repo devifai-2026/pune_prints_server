@@ -1,0 +1,42 @@
+# Render blueprint for the Pune Prints API (long-running Node server with
+# Socket.IO). Deploy via Render → New → Blueprint, point at this repo.
+services:
+  - type: web
+    name: pune-prints-server
+    runtime: node
+    plan: free
+    region: singapore           # closest to India users; change if you prefer
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render injects PORT automatically; config/env.js reads it.
+      # Secrets — set these in the Render dashboard (sync:false = not in repo).
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: IMGBB_API_KEY
+        sync: false
+      # CORS: comma-separated storefront + admin origins (no trailing slash).
+      - key: CORS_ORIGINS
+        sync: false
+      # Cross-site cookies (API and storefront on different domains, over HTTPS).
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: STOREFRONT_URL
+        sync: false
+      - key: JWT_ACCESS_TTL
+        value: 15m
+      - key: JWT_REFRESH_TTL
+        value: 30d
+      - key: LOG_LEVEL
+        value: info
