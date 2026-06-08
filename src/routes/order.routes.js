@@ -7,6 +7,10 @@ import { listOrdersQuerySchema, updateStatusSchema } from "../validators/order.s
 import { idParamSchema } from "../validators/template.schema.js";
 
 const router = Router();
+
+// Public: look up an order's status by its order number (no auth).
+router.get("/status/:orderNumber", ctrl.publicStatus);
+
 router.use(requireAuth);
 
 router.post("/checkout", validate({ body: checkoutSchema }), ctrl.checkout);

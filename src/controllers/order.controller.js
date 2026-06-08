@@ -7,6 +7,12 @@ export const checkout = asyncHandler(async (req, res) => {
   return created(res, order.toJSON());
 });
 
+// Public order-status lookup by order number.
+export const publicStatus = asyncHandler(async (req, res) => {
+  const data = await service.publicStatus(req.params.orderNumber);
+  return ok(res, data);
+});
+
 export const myOrders = asyncHandler(async (req, res) => {
   const { items, total } = await service.listForUser(req.user.id, req.query);
   return paginated(res, items.map((o) => o.toJSON()), {

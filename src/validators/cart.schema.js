@@ -3,6 +3,8 @@ import { z } from "zod";
 export const addItemSchema = z.object({
   product: z.string().regex(/^[a-f\d]{24}$/i),
   variant: z.string().optional(),
+  // Structured option breakdown for a richer cart line.
+  options: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
   unitPrice: z.number().min(0),
   qty: z.number().int().min(1).max(999).default(1),
   designSnapshot: z.any().optional(),

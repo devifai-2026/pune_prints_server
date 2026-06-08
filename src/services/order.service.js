@@ -6,6 +6,23 @@ import { emitOrder } from "../sockets/emitters.js";
 const PROMO_TABLE = { PRINT30: 0.3, MKT50: 0.5, SAVE5: 0.05 };
 
 /**
+ * Public order-status lookup by order number (the PP-… code). Returns only
+ * non-sensitive fields so it's safe to expose without auth.
+ */
+export async function publicStatus(orderNumber) {
+  const o = await Order.findOne({ orderNumber: orderNumber.trim().toUpperCase() });
+  if (!o) throw ApiError.notFound("No order found with that ID");
+  return {
+    orderNumber: o.orderNumber,
+    status: o.status,
+    placedAt: o.createdAt,
+    itemCount: o.items.length,
+    total: o.total,
+    statusHistory: (o.statusHistory || []).map((e) => ({ status: e.status, at: e.at })),
+  };
+}
+
+/**
  * Creates an order from the user's current cart, snapshotting prices so a
  * later price change can't retroactively alter the order. Clears the cart on
  * success. Atomic-ish — Mongo doesn't give us a true transaction without a

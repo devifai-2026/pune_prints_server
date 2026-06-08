@@ -19,7 +19,12 @@ export async function addItem(userId, item) {
   cart.items.push({
     product: product._id,
     productName: product.name,
+    productSlug: product.slug,
+    // Snapshot the cover image so the cart shows the photo even if the
+    // catalog changes later.
+    image: product.images?.[0] || "",
     variant: item.variant,
+    options: Array.isArray(item.options) ? item.options : [],
     unitPrice: item.unitPrice,
     qty: item.qty,
     designSnapshot: item.designSnapshot,

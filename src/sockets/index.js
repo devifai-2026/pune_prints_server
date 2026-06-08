@@ -21,6 +21,12 @@ export function initSockets(httpServer) {
     logger.debug({ id: socket.id }, "[ws] /templates connected");
   });
 
+  // ── /catalog ──────────────────────────────────────────────────────────
+  // Public stream of product/category/setting changes for live admin + store.
+  io.of("/catalog").on("connection", (socket) => {
+    logger.debug({ id: socket.id }, "[ws] /catalog connected");
+  });
+
   // ── /orders ───────────────────────────────────────────────────────────
   // Auth required; admins join the `admins` room, customers join their own.
   const ordersNs = io.of("/orders");

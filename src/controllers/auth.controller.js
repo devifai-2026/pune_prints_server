@@ -21,6 +21,25 @@ export const login = asyncHandler(async (req, res) => {
   return ok(res, { user: result.user, accessToken: result.accessToken });
 });
 
+// Phone auth — step 0: does this number already have an account?
+export const lookupPhone = asyncHandler(async (req, res) => {
+  const result = await authService.lookupPhone(req.body.phone);
+  return ok(res, result);
+});
+
+// Phone auth — step 1: request a (mock) OTP.
+export const requestOtp = asyncHandler(async (req, res) => {
+  const result = await authService.requestOtp(req.body);
+  return ok(res, result);
+});
+
+// Phone auth — step 2: verify the code and start a session.
+export const verifyOtp = asyncHandler(async (req, res) => {
+  const result = await authService.verifyOtp(req.body, meta(req));
+  res.cookie(REFRESH_COOKIE, result.refreshToken, refreshCookieOptions());
+  return ok(res, { user: result.user, accessToken: result.accessToken });
+});
+
 export const refresh = asyncHandler(async (req, res) => {
   const token = req.cookies?.[REFRESH_COOKIE];
   const result = await authService.refresh(token, meta(req));

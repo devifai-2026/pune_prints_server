@@ -23,6 +23,8 @@ const schema = z.object({
   JWT_ACCESS_TTL: z.string().default("15m"),
   JWT_REFRESH_TTL: z.string().default("30d"),
   CORS_ORIGINS: z.string().default(""),
+  // Public storefront origin, used to build shareable product links.
+  STOREFRONT_URL: z.string().default("http://localhost:3000"),
   COOKIE_DOMAIN: z.string().optional().default(""),
   COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
   COOKIE_SECURE: z.coerce.boolean().default(false),
@@ -54,6 +56,7 @@ const config = Object.freeze({
   cors: {
     origins: env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
   },
+  storefrontUrl: env.STOREFRONT_URL.replace(/\/$/, ""),
   cookies: {
     domain: env.COOKIE_DOMAIN || undefined,
     sameSite: env.COOKIE_SAMESITE,

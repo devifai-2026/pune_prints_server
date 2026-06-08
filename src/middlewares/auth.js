@@ -12,7 +12,7 @@ export async function attachUserIfPresent(req, _res, next) {
     if (!header?.startsWith("Bearer ")) return next();
     const token = header.slice(7);
     const payload = verifyAccessToken(token);
-    const user = await User.findById(payload.sub).select("_id email name role");
+    const user = await User.findById(payload.sub).select("_id email phone name firstName lastName role");
     if (user) req.user = user;
     next();
   } catch {

@@ -4,7 +4,11 @@ const cartItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
     productName: String,        // snapshot at add time
+    productSlug: String,         // snapshot → link back to the PDP
+    image: String,               // snapshot of the product cover image
     variant: String,             // e.g. "Standard 3.5x2 · Matte · 500"
+    // Structured breakdown of the chosen options: [{ label, value }]
+    options: { type: [{ label: String, value: String, _id: false }], default: [] },
     unitPrice: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1, default: 1 },
     designSnapshot: mongoose.Schema.Types.Mixed, // optional: layers JSON from Designer
