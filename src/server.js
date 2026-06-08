@@ -6,7 +6,12 @@ import { connectDB, disconnectDB } from "./config/db.js";
 import { initSockets } from "./sockets/index.js";
 
 async function start() {
-  await connectDB();
+  try {
+    await connectDB();
+  } catch (err) {
+    logger.fatal({ err }, "[mongo] connection failed at boot");
+    process.exit(1);
+  }
 
   const server = http.createServer(app);
   initSockets(server);
