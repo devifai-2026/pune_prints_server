@@ -35,8 +35,17 @@ const schema = z.object({
 
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
-  console.error("[env] Invalid configuration:");
-  console.error(parsed.error.flatten().fieldErrors);
+  const fieldErrors = parsed.error.flatten().fieldErrors;
+  console.error("[env] Invalid configuration:", fieldErrors);
+  const missing = Object.keys(fieldErrors).join(", ");
+  // On a long-running server (PORT-bound) we still want fail-fast. On
+  // serverless, process.exit produces an opaque FUNCTION_INVOCATION_FAILED,
+  // so throw instead — the request handler turns it into a readable 500.
+  const msg = `Invalid environment configuration. Check these vars: ${missing}`;
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    throw new Error(msg);
+  }
+  console.error(`[env] ${msg}`);
   process.exit(1);
 }
 
