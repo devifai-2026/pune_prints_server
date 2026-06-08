@@ -18,13 +18,30 @@ export function verifyRefreshToken(token) {
 }
 
 /**
- * Cookie options for the refresh token. SameSite=None+Secure when cross-origin.
+ * Cookie options for the refresh token.
+ *
+ * The storefront/admin are deployed on different domains from the API
+ * (cross-site), so the refresh cookie MUST be `SameSite=None; Secure` or the
+ * browser silently drops it → every /auth/refresh returns 401 and the user is
+ * kicked out on reload. We force that whenever the platform is production
+ * (Render/Lambda) regardless of env config, and otherwise fall back to env
+ * (lax + insecure for same-origin localhost dev).
  */
 export function refreshCookieOptions() {
+  const isHostedProd =
+    process.env.NODE_ENV === "production" ||
+    Boolean(process.env.RENDER) ||
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+  const sameSite = isHostedProd ? "none" : config.cookies.sameSite;
+  // SameSite=None REQUIRES Secure, or the browser rejects the cookie.
+  const secure = sameSite === "none" ? true : config.cookies.secure;
+
   return {
     httpOnly: true,
-    sameSite: config.cookies.sameSite,
-    secure: config.cookies.secure,
+    sameSite,
+    secure,
     domain: config.cookies.domain,
     path: "/api/v1/auth",
     // Mongo refresh TTL is the source of truth; cookie expiry mirrors JWT TTL roughly.
