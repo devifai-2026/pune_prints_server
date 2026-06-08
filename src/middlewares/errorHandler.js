@@ -48,12 +48,15 @@ export function errorHandler(err, req, res, next) {
 
   // Anything else is unexpected — log full stack, hide internals from client.
   logger.error({ err, path: req.originalUrl, method: req.method }, "[error] unhandled");
+  // Only ever expose a stack when explicitly NOT in production (defensive: the
+  // platform may leave NODE_ENV unset).
+  const exposeStack = config.isDev && process.env.NODE_ENV !== "production";
   return res.status(500).json({
     ok: false,
     error: {
       code: "INTERNAL",
       message: "Internal server error",
-      ...(config.isDev ? { stack: err.stack } : {}),
+      ...(exposeStack ? { stack: err.stack } : {}),
     },
   });
 }
