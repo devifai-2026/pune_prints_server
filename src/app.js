@@ -23,26 +23,12 @@ app.use(express.json({ limit: "35mb" }));   // base64 uploads need headroom
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 
-// CORS — explicit allowlist + any *.vercel.app deployment (so preview/prod
-// frontend URLs work without re-listing each one). Credentials on (refresh
-// cookie needs them). A disallowed origin is denied WITHOUT throwing, so it
-// never turns into a 500 — the browser just sees no CORS headers.
-const isAllowedOrigin = (origin) => {
-  if (config.cors.origins.includes(origin)) return true;
-  try {
-    const host = new URL(origin).hostname;
-    if (host === "localhost" || host === "127.0.0.1") return true;
-    if (host.endsWith(".vercel.app")) return true;   // preview + prod frontends
-  } catch { /* malformed origin */ }
-  return false;
-};
-
+// CORS — allow ALL origins. Because credentials are on (the refresh cookie),
+// we cannot send a literal "*" — browsers reject it. Instead we reflect the
+// request's Origin back, which is the credential-compatible way to allow any
+// origin. Never throws, so a request never 500s on CORS.
 app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin) return cb(null, true);          // server-to-server / curl
-    // Always resolve true/false (never an Error) → no 500 on disallowed origin.
-    cb(null, isAllowedOrigin(origin));
-  },
+  origin: (origin, cb) => cb(null, origin || true), // reflect the caller's origin
   credentials: true,
   exposedHeaders: ["X-Request-Id"],
 }));
